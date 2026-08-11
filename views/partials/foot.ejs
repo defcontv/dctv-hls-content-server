@@ -1,0 +1,22 @@
+<footer class="site-footer">
+  <nav class="links" aria-label="Footer links">
+    <% site.links.forEach(function (link) { %>
+      <a href="<%= link.url %>" rel="noopener noreferrer" target="_blank"><%= link.label %></a>
+    <% }); %>
+  </nav>
+  <%# Both lines are config-driven and render nothing when unset: this server
+      ships with no branding of its own, so the operator supplies whatever
+      belongs down here. See `site.footerNote` / `site.copyright`. %>
+  <% if (site.footerNote) { %>
+    <p class="footer-note"><%= site.footerNote %></p>
+  <% } %>
+  <%# The mark stays whether or not there's a rights line to sit beside it — it
+      is what anchors the foot of the page. %>
+  <p class="copyright">
+    <img class="footer-logo" src="/static/img/logo-square.svg?v=<%= locals.assetVersion %>"
+         alt="" width="160" height="160" aria-hidden="true">
+    <% if (site.copyright) { %><span><%= site.copyright %></span><% } %>
+  </p>
+</footer>
+</body>
+</html>

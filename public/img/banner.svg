@@ -1,0 +1,64 @@
+<!-- Placeholder banner: an abstract signal field, no marks and no wording, so it
+     carries no branding for anyone to have to strip out later. Sits behind the
+     player's "stream unavailable" overlay under a light scrim, so it is built
+     dark and low-contrast on purpose — the message panel above it is what
+     carries text contrast. Replace freely; keep it 16:9 and dark.
+
+     Deliberately flat shapes rather than a photograph: this scales to any
+     viewport as SVG, so there is no second cut to keep in sync and no cache
+     problem when it changes. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"
+     preserveAspectRatio="xMidYMid slice" role="img" aria-label="">
+  <defs>
+    <!-- Light coming up over the ground, in two stops. -->
+    <radialGradient id="glow" cx="50%" cy="116%" r="74%">
+      <stop offset="0%" stop-color="#105F66" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#061523" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0d294a"/>
+      <stop offset=".25" stop-color="#017FA4"/>
+      <stop offset=".5" stop-color="#105F66"/>
+      <stop offset=".75" stop-color="#6CCDB8"/>
+      <stop offset="1" stop-color="#017FA4"/>
+    </linearGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0v64" fill="none" stroke="#017FA4" stroke-width="1" opacity=".16"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="#061523"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+
+  <!-- A waveform, drawn as bars: the one shape that reads as "a stream" without
+       naming anything. Heights are hand-set so it doesn't look generated. -->
+  <g fill="#017FA4" opacity=".55">
+    <rect x="180"  y="470" width="26" height="120" rx="13"/>
+    <rect x="236"  y="410" width="26" height="240" rx="13"/>
+    <rect x="292"  y="330" width="26" height="400" rx="13"/>
+    <rect x="348"  y="440" width="26" height="180" rx="13"/>
+    <rect x="404"  y="380" width="26" height="300" rx="13"/>
+    <rect x="460"  y="290" width="26" height="480" rx="13"/>
+    <rect x="516"  y="430" width="26" height="200" rx="13"/>
+    <rect x="572"  y="490" width="26" height="80"  rx="13"/>
+  </g>
+  <g fill="#6CCDB8" opacity=".38">
+    <rect x="1002" y="440" width="26" height="180" rx="13"/>
+    <rect x="1058" y="350" width="26" height="360" rx="13"/>
+    <rect x="1114" y="470" width="26" height="120" rx="13"/>
+    <rect x="1170" y="300" width="26" height="460" rx="13"/>
+    <rect x="1226" y="420" width="26" height="220" rx="13"/>
+    <rect x="1282" y="380" width="26" height="300" rx="13"/>
+    <rect x="1338" y="480" width="26" height="100" rx="13"/>
+  </g>
+
+  <!-- Concentric arcs, off-centre so the composition isn't symmetrical. -->
+  <g fill="none" stroke="#105F66" opacity=".6">
+    <circle cx="800" cy="530" r="150" stroke-width="3"/>
+    <circle cx="800" cy="530" r="220" stroke-width="2" stroke-dasharray="8 14"/>
+    <circle cx="800" cy="530" r="300" stroke-width="1" stroke-dasharray="4 20"/>
+  </g>
+
+  <rect y="890" width="1600" height="10" fill="url(#rule)"/>
+</svg>

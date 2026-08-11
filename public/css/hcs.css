@@ -1,0 +1,733 @@
+/* Site styles, entirely self-hosted.
+
+   Everything visual is derived from the six palette tokens declared under
+   "tokens" below — restyling means editing that one block, not hunting hex
+   values through 700 lines.
+
+   No CDNs: the fonts are vendored under /static/fonts, because the venue
+   network may have no route off-site. Everything here has to work unplugged. */
+
+/* ---- brand fonts ----------------------------------------------------- */
+
+/* Lato — body copy. */
+@font-face {
+  font-family: 'Lato';
+  src: url('/static/fonts/lato-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lato';
+  src: url('/static/fonts/lato-400-latin-ext.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lato';
+  src: url('/static/fonts/lato-700-latin.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lato';
+  src: url('/static/fonts/lato-700-latin-ext.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Atkinson Hyperlegible — designed for maximum readability. Headings, labels,
+   and anything read at a glance from across a room. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/static/fonts/atkinson-hyperlegible-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/static/fonts/atkinson-hyperlegible-400-latin-ext.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/static/fonts/atkinson-hyperlegible-700-latin.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/static/fonts/atkinson-hyperlegible-700-latin-ext.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---- tokens ---------------------------------------------------------- */
+
+:root {
+  /* The palette. These six are the only literal hues in the file; everything
+     below is derived from them, so re-theming the whole site means editing this
+     block and nothing else. */
+  --brand-navy:  #0d294a;
+  --brand-blue:  #017FA4;
+  --brand-teal:  #105F66;
+  --brand-mint:  #6CCDB8;
+  --brand-amber: #f1b435;
+  --brand-red:   #E0004E;
+
+  /* Surfaces: the navy taken down toward black so the page stays comfortable
+     in a dark hall, and lifted for panels. */
+  --bg: #061523;
+  --panel: var(--brand-navy);
+  --panel-hi: #14395f;
+  --line: #16505a;
+
+  --text: #eef5f3;
+  --muted: #9db6c2;
+
+  /* Roles. The palette is built on Paul Tol's 'Bright' scheme for
+     colour-blind safety, so state is never carried by hue alone — every
+     coloured element here also has a word or a shape saying the same thing. */
+  --accent: var(--brand-mint);
+  --accent-dim: var(--brand-blue);
+  /* Both stream-state badges carry the same red: one colour answers "is this
+     talk up right now?" everywhere it appears. LIVE keeps its pulsing dot and
+     OFFLINE its dimmed card, so the two are still told apart by more than
+     hue. */
+  --live: var(--brand-red);
+  --offline: var(--brand-red);
+  --warn: var(--brand-amber);
+  --alert: var(--brand-red);
+
+  --font-body: 'Lato', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-head: 'Atkinson Hyperlegible', 'Lato', 'Helvetica Neue', Helvetica,
+    Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+
+  /* The full palette, left to right. Used as a hairline on the header and
+     footer; the one place all six colours appear together. */
+  --brand-rule: linear-gradient(90deg,
+    var(--brand-navy) 0%, var(--brand-blue) 20%, var(--brand-teal) 40%,
+    var(--brand-mint) 60%, var(--brand-amber) 80%, var(--brand-red) 100%);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.6 var(--font-body);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3, .brand, .badge, .header-links, .button, .card-cta {
+  font-family: var(--font-head);
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Keyboard users get the same affordances as everyone else. */
+a:focus-visible,
+button:focus-visible,
+video:focus-visible {
+  outline: 2px solid var(--brand-mint);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+/* ---- header --------------------------------------------------------- */
+
+.site-header {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  /* Light coming up over the navy, in two stops. */
+  background:
+    radial-gradient(120% 180% at 12% 120%, rgba(16, 95, 102, .55) 0%, transparent 60%),
+    linear-gradient(180deg, var(--brand-navy) 0%, var(--bg) 100%);
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--brand-rule);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  color: var(--text);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.brand:hover { text-decoration: none; color: var(--accent); }
+
+/* The mark is an SVG with a transparent ground, so it needs neither a plate
+   behind it nor a border to separate it from the header — it sits directly on
+   the gradient. Swapping in artwork with an opaque ground of its own is the one
+   case where you'd want both back. */
+.brand-logo {
+  width: 2.9rem;
+  height: 2.9rem;
+  display: block;
+  flex: none;
+}
+
+.tagline {
+  margin: 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+/* Sits hard right of the brand until the header wraps, then falls in line. */
+.header-links {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* Schedule and friends: 1925C box and label, filling solid on hover. Same pink
+   as the stream-state badges, which is the point — the two things a visitor
+   looks for on this page are the one colour. */
+.header-links a {
+  padding: .35rem .8rem;
+  border: 1px solid var(--brand-red);
+  border-radius: 4px;
+  color: var(--brand-red);
+}
+.header-links a:hover {
+  background: var(--brand-red);
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* ---- listing -------------------------------------------------------- */
+
+.listing-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--brand-mint);
+}
+
+.capacity-note { margin: 0; color: var(--muted); font-size: .85rem; }
+.empty { color: var(--muted); }
+
+.stream-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.stream-card a {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  height: 100%;
+  padding: 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand-teal);
+  border-radius: 6px;
+  color: var(--text);
+  transition: border-color .12s ease, background .12s ease, transform .12s ease;
+}
+
+/* A live track carries a mint edge; offline stays teal and dimmed. The badge
+   says which either way — the colour is reinforcement, not the message. */
+.stream-card.is-live a { border-left-color: var(--brand-mint); }
+
+.stream-card a:hover {
+  text-decoration: none;
+  border-color: var(--accent-dim);
+  border-left-color: var(--brand-mint);
+  background: var(--panel-hi);
+  transform: translateY(-2px);
+}
+
+.stream-card.is-offline a { opacity: .55; }
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.card-title { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.card-cta { color: var(--accent); font-size: .85rem; font-weight: 700; margin-top: auto; }
+.viewers {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- badges --------------------------------------------------------- */
+
+.badge {
+  display: inline-block;
+  padding: .15rem .5rem;
+  border-radius: 3px;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  border: 1px solid currentColor;
+}
+
+.badge-live { color: var(--live); }
+.badge-live::before {
+  content: "";
+  display: inline-block;
+  width: .5em;
+  height: .5em;
+  margin-right: .45em;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 2s ease-in-out infinite;
+}
+.badge-offline { color: var(--offline); }
+.badge-unknown { color: var(--muted); }
+
+@keyframes pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) {
+  .badge-live::before { animation: none; }
+  .stream-card a:hover { transform: none; }
+}
+
+/* ---- watch page ----------------------------------------------------- */
+
+.crumbs { margin-bottom: 1rem; font-size: .85rem; }
+
+.watch-head {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.watch-count {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  letter-spacing: .02em;
+  /* Fixed-width digits so a changing count doesn't shift the text beside it. */
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-count #viewer-number { color: var(--brand-mint); font-weight: 700; }
+
+.player-frame {
+  position: relative;
+  background: #000;
+  border: 1px solid var(--brand-teal);
+  border-radius: 6px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+
+.player-frame video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #000;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+  /* The banner behind the overlay, so an unavailable stream keeps the frame
+     furnished instead of going flat navy. Only a light scrim here — the artwork
+     should still read; the panel below is what carries the text contrast. */
+  background:
+    linear-gradient(rgba(6, 21, 35, .34), rgba(6, 21, 35, .52)),
+    url('/static/img/banner.svg') center / cover no-repeat;
+}
+
+.overlay[hidden] { display: none; }
+
+/* The message sits in its own panel rather than straight on the banner: the
+   artwork is busy enough that a scrim dark enough to carry body text would
+   hide it. */
+.overlay-panel {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  max-width: min(46ch, 100%);
+  padding: 1.1rem 1.5rem;
+  border: 1px solid var(--brand-teal);
+  border-radius: 6px;
+  background: rgba(6, 21, 35, .88);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+}
+
+@supports (backdrop-filter: blur(6px)) {
+  .overlay-panel {
+    background: rgba(6, 21, 35, .72);
+    backdrop-filter: blur(6px);
+  }
+}
+
+/* Centred above the message on the unavailable overlay. Sized against the
+   viewport rather than fixed, because the panel has to clear the video controls
+   on a phone held landscape. Unframed, like the header mark. */
+.overlay-logo {
+  align-self: center;
+  width: clamp(3.25rem, 16vh, 5.5rem);
+  height: auto;
+  aspect-ratio: 1;
+}
+.overlay-logo[hidden] { display: none; }
+
+.overlay-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.overlay-body { margin: 0; color: var(--muted); }
+
+/* The hint and the pop-out control share the line under the frame. They wrap to
+   two lines on a phone, where the hint is the wider of the two — hence `wrap`
+   rather than shrinking the button to fit beside it. */
+.player-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-top: .75rem;
+}
+
+.player-hint { color: var(--muted); font-size: .8rem; margin: 0; }
+
+/* Its own line under the muting hint rather than a run-on second sentence —
+   the two say unrelated things. Block display has to be taken back for
+   [hidden], which it would otherwise out-rank: author styles beat the user
+   agent's `[hidden] { display: none }` whatever the specificity. */
+.pip-note { display: block; margin-top: .3rem; }
+.pip-note[hidden] { display: none; }
+.pip-note strong { color: var(--accent); }
+
+/* The only <button> on the site: .button was written for the anchors on the
+   error and capacity pages, so it carries none of the resets a real button
+   needs. Same border and colour, none of the user-agent chrome.
+
+   Qualified with the element to out-specify .button, which is declared further
+   down the file and would otherwise win the padding and margin on a tie. */
+button.pip-button {
+  flex: none;
+  margin-top: 0;
+  padding: .35rem .8rem;
+  /* Named rather than inherited: user agents don't pass a font into <button>,
+     and inheriting would hand it the body face while .button's rule above puts
+     every other button on this site in the heading one. */
+  font-family: var(--font-head);
+  font-size: .8rem;
+  font-weight: 700;
+  background: none;
+  cursor: pointer;
+}
+/* .button sets `display: inline-block`, which would out-specify the [hidden]
+   default the same way .overlay-logo needs above. */
+.pip-button[hidden] { display: none; }
+
+.other-streams { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.other-streams h2 {
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.other-streams ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 1rem; }
+
+/* ---- off-network streams -------------------------------------------- */
+
+.external {
+  margin-top: 2.5rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--brand-teal);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.external h2 {
+  margin: 0 0 .5rem;
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--warn);
+}
+
+.external-note {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: .875rem;
+  max-width: 70ch;
+}
+
+.external-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .4rem 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  font-size: .875rem;
+}
+
+.external-links a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35em;
+}
+
+.offsite { color: var(--warn); font-size: .8em; }
+
+.alt-lead { margin-top: 2rem; color: var(--text) !important; }
+
+/* ---- notices -------------------------------------------------------- */
+
+.notice { max-width: 62ch; }
+.notice p { color: var(--muted); }
+.notice h1 { color: var(--warn); }
+.notice strong { color: var(--text); }
+/* Out-specifies `.notice p` above, which would otherwise mute the one line on
+   the page that's actually counting down. */
+.notice p.countdown {
+  color: var(--warn);
+  font-variant-numeric: tabular-nums;
+}
+
+.button {
+  display: inline-block;
+  margin-top: .5rem;
+  padding: .5rem 1rem;
+  border: 1px solid var(--accent-dim);
+  border-radius: 4px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  color: var(--accent);
+}
+.button:hover {
+  background: var(--brand-blue);
+  color: var(--bg);
+  text-decoration: none;
+}
+
+/* The error page is the one place 1925C earns its keep. Needs to out-specify
+   `.notice h1` above — both pages share the .notice wrapper. */
+.notice h1.error-status { color: var(--alert); }
+
+/* This page is three lines of text, so the footer otherwise lands wherever the
+   content happens to stop — mid-viewport, with banner showing below it, looking
+   like the page failed to finish loading. Column flex on the body with the
+   footer taking the slack puts it on the bottom edge.
+
+   Deliberately not `position: fixed`: a long message, a narrow phone, or a
+   zoomed-in browser can all make even this page scroll, and a pinned footer
+   would then sit on top of the words it's meant to sit below. This way it rests
+   at the bottom when there's room and scrolls away politely when there isn't.
+   dvh first for mobile, where 100vh means the bar-less height and overflows. */
+.error-body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.error-body .site-footer { margin-top: auto; }
+
+/* The random line, set in the heading face and a step down in size so it reads
+   as an aside rather than as a second diagnostic. Nobody should have to work
+   out which of the two sentences tells them what actually happened. Qualified
+   the same way `.notice p.countdown` is, and for the same reason: bare
+   `.error-quip` loses `color` to `.notice p` and silently renders muted. */
+.notice p.error-quip {
+  margin-top: .75rem;
+  font-family: var(--font-head);
+  font-size: .9rem;
+  letter-spacing: .02em;
+  color: var(--brand-mint);
+}
+
+/* The second banner behind the whole viewport, not just the 62ch text column,
+   so a 404 still looks designed rather than like a blank navy page. Fixed rather
+   than scrolling with the content: these pages are one screen of text, and a
+   backdrop that shifts under three lines reads as a glitch on the one page
+   that shouldn't look broken.
+
+   Only a light scrim here, same as the player overlay and for the same reason —
+   the panel below is what carries the text contrast, so the artwork gets to
+   stay artwork. */
+.error-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(6, 21, 35, .40), rgba(6, 21, 35, .58)),
+    url('/static/img/banner-alt.svg') center / cover no-repeat;
+}
+
+/* The message gets a panel for the same reason the player overlay does, but
+   here the deciding number is the red `404`. Measured against the brightest
+   pixel in the banner: text straight on a .78 scrim leaves --alert at 2.1:1,
+   under the 3:1 this palette promises for large text, and 24px bold counts as
+   large. Darkening the scrim until red clears on its own takes .93, which
+   leaves 7% of the artwork — a background nobody can see. The panel gets red
+   to 3.1:1 and --muted body copy to 7.3:1 while the banner outside it stays at
+   60%. Keep .88 on both paths: the blur alone drops red back under 3:1. */
+.error-page {
+  /* Explicit, because `.error-body` makes this a column flex item and the auto
+     side margins from `.wrap` then resolve its width to fit-content instead of
+     stretching. Without this the panel is only as wide as its longest line —
+     so a random quip of a different length would resize it on every reload. */
+  width: 100%;
+  margin-top: 2rem;
+  padding: 1.75rem 1.5rem 2rem;
+  border: 1px solid var(--brand-teal);
+  border-radius: 6px;
+  background: rgba(6, 21, 35, .88);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+}
+
+/* No `backdrop-filter` here, unlike .overlay-panel, however much the frosted
+   look would suit it. It makes this element the containing block for its own
+   fixed-position ::before, so `inset: 0` resolves to the panel box instead of
+   the viewport — the banner ends up a crop inside the panel, painted over the
+   panel's background, and the page behind it stays flat navy. The blur is not
+   worth a second element to hang the backdrop on. */
+
+/* ---- footer --------------------------------------------------------- */
+
+.site-footer {
+  position: relative;
+  border-top: 1px solid var(--line);
+  padding: 1.5rem 1.25rem 1.25rem;
+  margin-top: 2rem;
+  background: var(--panel);
+}
+
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--brand-rule);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  justify-content: center;
+  font-size: .9rem;
+}
+
+.footer-note {
+  text-align: center;
+  color: var(--muted);
+  font-size: .8rem;
+  margin: .75rem 0 0;
+}
+
+.copyright {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  color: var(--muted);
+  font-size: .75rem;
+  margin: .75rem 0 0;
+}
+
+.footer-logo {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
+  opacity: .8;
+  border-radius: 3px;
+}

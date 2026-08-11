@@ -1,0 +1,125 @@
+# HLS Content Server configuration
+#
+# Copy to config/hcs.yaml and edit. The running server watches this file and
+# reloads it automatically — no restart needed to add, remove, or retitle a
+# stream. If an edit fails validation the server logs the error and keeps
+# serving the last good config, so a typo can't take the site down mid-event.
+#
+# Everything below is an example. There is no branding baked into the server;
+# whatever you put here is what viewers see.
+
+server:
+  port: 8080
+  # Trust X-Forwarded-For from the nginx in front of us. Set false if the app
+  # is exposed directly.
+  trustProxy: true
+
+site:
+  title: "Live Streams"
+  tagline: "Talk streams on the local network"
+  # Rendered in the header of every page, beside the site title. Keep it to
+  # a couple of entries — anything longer belongs in `links` below.
+  headerLinks:
+    - label: "Schedule"
+      url: "https://example.org/schedule"
+  # Rendered in the footer of every page. Add or reorder freely.
+  links:
+    - label: "Event Info"
+      url: "https://example.org/"
+    - label: "Talk Recordings"
+      url: "https://example.org/recordings"
+    - label: "Code of Conduct"
+      url: "https://example.org/conduct"
+  # Footer prose and the rights line beside the footer mark. Both are optional:
+  # leave either empty and that line simply isn't rendered.
+  footerNote: "Streaming on the local network."
+  copyright: "© 2026 Example Organisation"
+
+# One of these is drawn at random each time an error page renders, and shown
+# under the line that says what actually went wrong. They're decoration, not
+# diagnostics — the status code and the sentence above them carry the meaning,
+# so these can be as straight or as silly as you like. Delete every entry to
+# turn the feature off; the page simply won't show a line.
+errorMessages:
+  - "Somebody unplugged something."
+  - "This one isn't on the schedule."
+  - "The packet took a wrong turn on the way to the hall."
+  - "Not all who wander are lost. You might be."
+  - "Blame the network. Everyone else does."
+  - "That link points at a talk that hasn't happened yet."
+
+# Off-network streams, shown on the index, each stream page, and — most
+# usefully — the "at capacity" page. These go over the internet rather than the
+# local network, so they're the answer for anyone off-site, on hotel wifi, or
+# turned away when the viewer cap is full.
+#
+# Point them at wherever you also broadcast publicly (a video platform, a CDN,
+# a public mirror). Delete the entries under `links` to hide the section
+# entirely.
+external:
+  title: "Watching from outside the local network?"
+  note: >-
+    These streams go over the internet instead of the local network, so they
+    don't take up a viewer slot here — use them if you're off-site, on hotel
+    wifi, or waiting for a slot to open up.
+  links:
+    - label: "Public stream — Track 1"
+      url: "https://example.com/live/track-1"
+    - label: "Public stream — Track 2"
+      url: "https://example.com/live/track-2"
+
+capacity:
+  # The bandwidth ceiling. No more than this many people can be watching at
+  # once; everyone past it gets the "at capacity" page until a slot frees up.
+  maxConcurrentViewers: 150
+  # How often a watching browser pings to hold its slot.
+  heartbeatSeconds: 15
+  # A slot with no ping for this long is reclaimed (closed laptop, wifi drop).
+  # Keep this comfortably larger than heartbeatSeconds.
+  slotTimeoutSeconds: 45
+  # What we tell turned-away clients to wait before retrying.
+  retryAfterSeconds: 15
+
+health:
+  # How often to poll each stream's playlist to decide LIVE vs OFFLINE.
+  intervalSeconds: 20
+  timeoutMs: 4000
+
+# Distinct-device counting, for working out total viewership afterwards.
+# Written to the log and to a counts file — never shown on any page, and never
+# recorded against an individual: no device identifiers, no IPs, counts only.
+viewership:
+  enabled: true
+  # How often the running tally is written to the log.
+  logIntervalMinutes: 15
+  # Keeps the totals across a restart. Set to "" to log only.
+  persistPath: "data/viewership.json"
+
+# Stream listings. Order here is display order on the index page.
+# `id` must be lowercase letters, digits, and dashes — it becomes the page URL
+# (/watch/<id>) and must be unique.
+#
+# `url` points at your media server's HLS playlist. Viewers never see this
+# address: every playlist and segment is fetched through this server instead.
+streams:
+  - id: track-1
+    title: "Track 1"
+    url: "http://10.0.0.5:8080/hls/track1/index.m3u8"
+    enabled: true
+
+  - id: track-2
+    title: "Track 2"
+    url: "http://10.0.0.5:8080/hls/track2/index.m3u8"
+    enabled: true
+
+  - id: track-3
+    title: "Track 3"
+    url: "http://10.0.0.5:8080/hls/track3/index.m3u8"
+    enabled: true
+
+  # `enabled: false` keeps a stream configured but off the index — useful for a
+  # room that isn't running yet. Flip it live; no restart needed.
+  - id: workshop-room
+    title: "Workshop Room"
+    url: "http://10.0.0.5:8080/hls/workshop/index.m3u8"
+    enabled: false

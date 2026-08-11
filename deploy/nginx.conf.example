@@ -1,0 +1,134 @@
+# HLS Content Server — nginx front end (example; mirrors the deployed site).
+# Install as /etc/nginx/sites-available/hcs, symlink into sites-enabled,
+# remove the stock `default` site, then `nginx -t && systemctl reload nginx`.
+#
+# Three companion files must be in place first, or `nginx -t` fails:
+#   /etc/nginx/conf.d/hcs-cache.conf   http{}-level cache zone + log format
+#   /etc/nginx/snippets/hcs-tls.conf   TLS params shared by both vhosts
+#   /etc/nginx/snippets/hcs-app.conf   the site body — every location
+#
+# The box (host media-host) answers on three addresses:
+#   10.0.0.10   eth0, management/SSH         → catch-all vhost
+#   10.20.0.10    eth1, stream.example.org        → catch-all vhost
+#   10.20.0.11    eth1 alias, stream2.example.org → its own vhost, its own cert
+upstream hcs_app {
+    server 127.0.0.1:8080;
+    keepalive 32;
+}
+
+# ══ stream.example.org / 10.20.0.10 / 10.0.0.10 — the catch-all ══════════
+# These stay `default_server` on the wildcard address: they answer for every
+# address and name that isn't claimed by a more specific block below.
+
+# ── HTTP :80 — redirect everything to HTTPS ────────────────────────────────
+# A dedicated redirect server (no `if`) is the clean nginx idiom. $host and
+# $request_uri preserve the original hostname, path and query.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name 10.0.0.10 media-host _;
+
+    access_log /var/log/nginx/hcs.access.log hcs_cache;
+    error_log  /var/log/nginx/hcs.error.log;
+
+    return 301 https://$host$request_uri;
+}
+
+# ── HTTPS :443 — the site ──────────────────────────────────────────────────
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    # Leave this list alone. `_` plus default_server already catches every name
+    # and address not claimed below, so adding stream.example.org — or trimming the
+    # redundant entries — would be a functional no-op. But server names feed the
+    # TLS session-id context, so any edit here invalidates every cached TLS
+    # session and forces a full handshake for every live viewer.
+    server_name 10.0.0.10 media-host _;
+
+    # TLS — the certificate for this vhost's public name.
+    # Renew/replace with deploy/install-cert.sh; it writes these exact paths, so
+    # a swap needs no edit here. See deploy/README.md → "TLS certificates".
+    ssl_certificate     /etc/nginx/ssl/hcs.crt;
+    ssl_certificate_key /etc/nginx/ssl/hcs.key;
+    include /etc/nginx/snippets/hcs-tls.conf;
+
+    # HSTS is available now that this cert is trusted, but stays off by choice:
+    # it is sticky and applies to the whole origin, and this block also answers
+    # on bare IPs where no trusted cert exists. Turn it on deliberately, not by
+    # reflex. NEVER add includeSubDomains or preload while any sibling
+    # *.example.org host is on a self-signed cert — that would hard-fail hcs2.
+    # add_header Strict-Transport-Security "max-age=63072000" always;
+
+    access_log /var/log/nginx/hcs.access.log hcs_cache;
+    error_log  /var/log/nginx/hcs.error.log;
+
+    include /etc/nginx/snippets/hcs-app.conf;
+}
+
+# ══ stream2.example.org / 10.20.0.11 ════════════════════════════════════════
+# 10.20.0.11 is a secondary /24 address on eth1, alongside 10.20.0.10
+# (/etc/netplan/99-hcs-net.yaml). Naming it in `listen` scopes this vhost to
+# that address: nginx keeps a separate server-name hash and default server per
+# address, and only searches within the address a connection arrived on.
+#
+# It does NOT create a second socket. Because a wildcard `listen 443` exists on
+# the same port, nginx bind()s only 0.0.0.0:443 and calls getsockname() per
+# connection to learn which address accepted it. So the eth1 alias being absent
+# at boot cannot stop nginx starting — the address is never bound, and traffic
+# to it simply doesn't arrive until netplan brings it up.
+#
+# THAT PROPERTY IS CONDITIONAL. Adding any of these parameters to the `listen`
+# lines below forces a separate bind() to 10.20.0.11:
+#   bind | backlog= | rcvbuf= | sndbuf= | reuseport | so_keepalive |
+#   deferred | accept_filter= | ipv6only= | setfib= | fastopen=
+# which turns "eth1 came up late" into "nginx will not start and
+# stream.example.org is down too". Don't add them. The invariant is checkable:
+#   ss -ltn | grep ':443'    → 0.0.0.0:443 and [::]:443, and nothing else.
+#
+# This is the only server on 10.20.0.11, so it is that address's implicit
+# default; `default_server` would be redundant and is left off. One consequence
+# worth knowing: a connection to .11 with no SNI, a bogus SNI, or even an SNI of
+# stream.example.org lands here and is offered hcs2.crt. Conversely an SNI of
+# stream2.example.org arriving on .10 is NOT served here — it falls through to the
+# catch-all above and gets a name mismatch.
+#
+# There is no [::] counterpart: 10.20.0.11 is an IPv4-only alias.
+
+server {
+    listen 10.20.0.11:80;
+    server_name stream2.example.org;
+
+    # The wildcard :80 default_server above would already redirect this, but a
+    # dedicated block keeps hcs2's traffic out of hcs.access.log.
+    access_log /var/log/nginx/hcs2.access.log hcs_cache;
+    error_log  /var/log/nginx/hcs2.error.log;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 10.20.0.11:443 ssl;
+    server_name stream2.example.org;
+
+    # A cert of its own — deliberately NOT the stream.example.org one. Currently a
+    # self-signed PLACEHOLDER, so browsers warn:
+    #   sudo deploy/generate-selfsigned.sh stream2.example.org hcs2
+    # Swap in the real one, without touching this file, with:
+    #   sudo deploy/install-cert.sh -n hcs2 <cert> <key> [chain]
+    ssl_certificate     /etc/nginx/ssl/hcs2.crt;
+    ssl_certificate_key /etc/nginx/ssl/hcs2.key;
+    include /etc/nginx/snippets/hcs-tls.conf;
+
+    # HSTS stays OFF while this cert is self-signed — it's sticky and would
+    # hard-fail every viewer who clicked through the warning. Turn it on ONLY
+    # after a trusted cert is installed here.
+    # add_header Strict-Transport-Security "max-age=63072000" always;
+
+    # Separate logs: the hcs_cache log_format has no $host field, so separate
+    # files are the only way to tell the two names apart. logrotate's
+    # /var/log/nginx/*.log glob already covers them.
+    access_log /var/log/nginx/hcs2.access.log hcs_cache;
+    error_log  /var/log/nginx/hcs2.error.log;
+
+    include /etc/nginx/snippets/hcs-app.conf;
+}

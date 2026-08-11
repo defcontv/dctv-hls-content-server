@@ -1,0 +1,23 @@
+{
+  "name": "hls-content-server",
+  "version": "1.0.0",
+  "description": "Intranet HLS talk-streaming server with a concurrent-viewer cap",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ejs": "^6.0.1",
+    "express": "^4.21.2",
+    "hls.js": "^1.5.20",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.1"
+  },
+  "private": true
+}

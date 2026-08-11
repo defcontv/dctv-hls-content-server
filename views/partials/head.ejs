@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d294a">
+  <title><%= title %></title>
+  <%# Brand faces, served from this box. Preloaded because the stylesheet
+      only discovers them a round trip late, and a track title reflowing under
+      someone mid-glance is the one thing this page can't afford. %>
+  <link rel="preload" href="/static/fonts/lato-400-latin.woff2" as="font"
+        type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/atkinson-hyperlegible-700-latin.woff2"
+        as="font" type="font/woff2" crossorigin>
+  <%# ?v= busts the hour-long caches in front of /static whenever a file
+      changes; app.js derives it from the newest mtime under public/.
+
+      Through `locals` rather than as a bare `assetVersion`: this partial is on
+      every page, and a bare name throws a ReferenceError under any process that
+      doesn't set it — which is precisely the state a deploy passes through
+      between the new views landing and the service restarting. Undefined here
+      just means an unversioned URL, on a page that still renders.
+
+      The font preloads above deliberately carry no ?v= — hcs.css names those
+      same files unversioned, and a mismatch downloads every face twice. %>
+  <link rel="stylesheet" href="/static/css/hcs.css?v=<%= locals.assetVersion %>">
+  <%# SVG first for anything that understands it; the 32px PNG is the fallback
+      for browsers that don't, and iOS only ever takes the PNG. %>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+</head>
+<%# Optional hook for pages that need to style the whole document — currently
+    just the error page, which pins its footer. Through `locals` again: the
+    other four views don't pass one. %>
+<body<% if (locals.bodyClass) { %> class="<%= locals.bodyClass %>"<% } %>>
+<header class="site-header">
+  <a class="brand" href="/">
+    <%# Placeholder mark, SVG so it stays sharp at any size and needs no second
+        cut. Decorative: the wordmark beside it already names the site. %>
+    <img class="brand-logo" src="/static/img/logo-square.svg?v=<%= locals.assetVersion %>"
+         alt="" width="160" height="160" aria-hidden="true">
+    <span class="brand-text"><%= site.title %></span>
+  </a>
+  <% if (site.tagline) { %><p class="tagline"><%= site.tagline %></p><% } %>
+  <% if (site.headerLinks && site.headerLinks.length) { %>
+    <nav class="header-links" aria-label="Related links">
+      <% site.headerLinks.forEach(function (link) { %>
+        <a href="<%= link.url %>" rel="noopener noreferrer" target="_blank"><%= link.label %></a>
+      <% }); %>
+    </nav>
+  <% } %>
+</header>

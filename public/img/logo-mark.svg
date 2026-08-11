@@ -1,0 +1,18 @@
+<!-- Placeholder mark for the player's "stream unavailable" overlay. Bigger and
+     airier than logo-square.svg because it is displayed at ~96px over artwork
+     rather than at 46px in the header, and because it is the screen viewers
+     stare at longest. Transparent ground: it sits on the overlay panel. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300"
+     role="img" aria-label="">
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6CCDB8"/>
+      <stop offset=".55" stop-color="#017FA4"/>
+      <stop offset="1" stop-color="#105F66"/>
+    </linearGradient>
+  </defs>
+  <circle cx="150" cy="150" r="128" fill="none" stroke="url(#ring)" stroke-width="10"/>
+  <circle cx="150" cy="150" r="104" fill="none" stroke="#105F66" stroke-width="2"
+          stroke-dasharray="6 10" opacity=".8"/>
+  <path d="M124 106v88l74-44z" fill="#6CCDB8"/>
+</svg>

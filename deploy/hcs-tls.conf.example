@@ -1,0 +1,17 @@
+# HLS Content Server — TLS parameters shared by every HTTPS vhost.
+# Install as /etc/nginx/snippets/hcs-tls.conf and `include` it from each HTTPS
+# server block in /etc/nginx/sites-available/hcs.
+#
+# Deliberately contains NO ssl_certificate / ssl_certificate_key. The keypair is
+# the one thing that legitimately differs between vhosts, so it stays inline in
+# each server block where you can see which cert that vhost serves.
+
+ssl_protocols       TLSv1.2 TLSv1.3;
+ssl_ciphers         ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;
+ssl_prefer_server_ciphers off;
+
+ssl_session_cache   shared:hcs_tls:10m;
+ssl_session_timeout 1d;
+ssl_session_tickets off;
+
+http2 on;

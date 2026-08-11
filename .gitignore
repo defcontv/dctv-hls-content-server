@@ -1,0 +1,12 @@
+node_modules/
+logs/
+*.log
+npm-debug.log*
+
+# Real deployment config — copy from config/hcs.example.yaml
+config/hcs.yaml
+
+# Viewership tallies (aggregate counts only)
+data/
+
+.DS_Store

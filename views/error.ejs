@@ -1,0 +1,28 @@
+<%- include('partials/head', {
+      site: site,
+      title: status + ' — ' + site.title,
+      bodyClass: 'error-body',
+    }) %>
+
+<%# `error-page` carries the banner backdrop. It's a separate class from
+    `notice` because capacity.ejs shares that wrapper and shouldn't get it —
+    someone waiting for a slot is looking at a countdown, not an apology. %>
+<main class="wrap notice error-page">
+  <h1 class="error-status"><%= status %></h1>
+  <%# Both lines are optional, and read off `locals` rather than as bare
+      variables — a bare name throws a ReferenceError when a render site doesn't
+      pass one, which on this page means the error handler itself 500s and shows
+      a stack trace. That's the exact state a deploy passes through while the new
+      views are on disk and the old process is still serving.
+
+      404 passes no message: the status and the quip say enough. 500 still does,
+      because "something broke on our end" is information, not decoration. %>
+  <% if (locals.message) { %><p><%= locals.message %></p><% } %>
+  <%# Config-driven: no errorMessages in the config, no line. On a 404 that
+      leaves the status code carrying the page by itself, so a deployment that
+      wants any prose there has to populate the list. %>
+  <% if (locals.quip) { %><p class="error-quip"><%= locals.quip %></p><% } %>
+  <p><a class="button" href="/">Back to all streams</a></p>
+</main>
+
+<%- include('partials/foot', { site: site }) %>

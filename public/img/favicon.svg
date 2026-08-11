@@ -1,0 +1,10 @@
+<!-- Tab icon. Same mark as logo-square.svg, redrawn for legibility at 16px:
+     heavier stroke, tighter corner radius, no gradient. Keep it this simple —
+     detail that survives at 160px disappears at 16. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"
+     role="img" aria-label="">
+  <rect width="32" height="32" rx="7" fill="#0d294a"/>
+  <rect x="1.5" y="1.5" width="29" height="29" rx="5.5" fill="none"
+        stroke="#6CCDB8" stroke-width="2"/>
+  <path d="M12.5 9.5v13l10.5-6.5z" fill="#6CCDB8"/>
+</svg>

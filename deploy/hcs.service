@@ -1,0 +1,77 @@
+# HLS Content Server — systemd unit.
+#
+#   sudo cp deploy/hcs.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now hcs
+#   journalctl -u hcs -f
+#
+# Adjust User/WorkingDirectory to wherever the checkout lives.
+
+[Unit]
+Description=HLS content server
+Documentation=file:///opt/hls-content-server/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hcs
+Group=hcs
+WorkingDirectory=/opt/hls-content-server
+Environment=NODE_ENV=production
+Environment=HCS_CONFIG=/opt/hls-content-server/config/hcs.yaml
+# Bind the app to loopback: nginx is the only thing that can reach it, so a
+# request off the conference LAN can't hit :8080 directly no matter the firewall.
+Environment=HCS_HOST=127.0.0.1
+# Persistent HMAC key for session cookies and signed playlist references. The
+# leading `-` makes it optional (the app falls back to a per-process key). Root
+# owns it 0600; create with:  openssl rand -base64 48 > HCS_SECRET=... line.
+EnvironmentFile=-/etc/hcs/hcs.env
+ExecStart=/usr/bin/node src/server.js
+
+Restart=always
+RestartSec=3
+# Give in-flight segment writes a moment; the app closes its listener on SIGTERM.
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hcs
+
+# ── Sandbox ────────────────────────────────────────────────────────────────
+# The app only needs to read its own directory, write its viewership tally, and
+# talk to the network. Everything below narrows it to exactly that. The one
+# thing deliberately NOT set is MemoryDenyWriteExecute: Node's JIT needs W^X
+# pages, so enabling it would stop the process from starting.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+# The whole tree is read-only except this — where data/viewership.json lives
+# (aggregate counts only; no identifiers, no IPs). Logs go to the journal.
+ReadWritePaths=/opt/hls-content-server/data
+ProtectProc=invisible
+ProcSubset=pid
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# It never needs to gain a capability; drop the lot.
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

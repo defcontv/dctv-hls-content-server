@@ -1,0 +1,37 @@
+<%- include('partials/head', { site: site, title: site.title }) %>
+
+<main class="wrap">
+  <div class="listing-head">
+    <h1>Live Streams</h1>
+    <p class="capacity-note">
+      <%= capacity.active %> current viewers
+    </p>
+  </div>
+
+  <% if (streams.length === 0) { %>
+    <p class="empty">No streams are configured right now. Check back shortly.</p>
+  <% } else { %>
+    <ul class="stream-grid">
+      <% streams.forEach(function (stream) { %>
+        <li class="stream-card <%= stream.state === 'live' ? 'is-live' : 'is-offline' %>">
+          <a href="/watch/<%= stream.id %>">
+            <div class="card-top">
+              <span class="badge badge-<%= stream.state %>">
+                <%= stream.state === 'live' ? 'LIVE' : stream.state === 'offline' ? 'OFFLINE' : '…' %>
+              </span>
+              <% if (stream.viewers > 0) { %>
+                <span class="viewers"><%= stream.viewers %> watching</span>
+              <% } %>
+            </div>
+            <h2 class="card-title"><%= stream.title %></h2>
+            <span class="card-cta">Watch &rarr;</span>
+          </a>
+        </li>
+      <% }); %>
+    </ul>
+  <% } %>
+
+  <%- include('partials/external', { external: external }) %>
+</main>
+
+<%- include('partials/foot', { site: site }) %>

@@ -1,0 +1,16 @@
+<!-- Placeholder brand mark: a play glyph in a rounded square, drawn in the
+     palette tokens' literal values (SVG referenced from <img> cannot read the
+     page's custom properties). Replace with your own artwork — nothing else
+     needs to change as long as the file stays square. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160"
+     role="img" aria-label="">
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#105F66"/>
+      <stop offset="1" stop-color="#0d294a"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="152" height="152" rx="30" fill="url(#plate)"
+        stroke="#6CCDB8" stroke-width="4"/>
+  <path d="M64 52v56l48-28z" fill="#6CCDB8"/>
+</svg>

@@ -1,0 +1,137 @@
+# HLS Content Server — the site body, shared by every HTTPS vhost.
+# Install as /etc/nginx/snippets/hcs-app.conf and `include` it from each
+# server block in /etc/nginx/sites-available/hcs. TLS parameters live in the
+# companion snippet, hcs-tls.conf.
+
+# Video is already compressed; only text is worth gzipping.
+gzip on;
+gzip_types text/css application/javascript image/svg+xml application/json;
+gzip_min_length 512;
+
+# The app caps its own JSON body at 4kb; nothing here needs a large upload.
+client_max_body_size 64k;
+client_body_timeout 10s;
+client_header_timeout 10s;
+
+proxy_http_version 1.1;
+proxy_set_header Connection "";
+proxy_set_header Host              $host;
+proxy_set_header X-Real-IP         $remote_addr;
+proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-Proto $scheme;
+# Never let a client's own X-Forwarded-* reach the app pre-set.
+proxy_set_header X-Forwarded-Host  $host;
+
+# ── playlists ────────────────────────────────────────────────────────────
+# NEVER cached. Every playlist request is the capacity gate and the viewer's
+# implicit heartbeat — serving one from cache would hand a stream to someone
+# who never got a slot. A regex location wins over the /hls/ prefix below, so
+# this applies to playlists at any depth.
+location ~* \.m3u8$ {
+    proxy_pass http://hcs_app;
+    proxy_buffering off;
+    proxy_cache off;
+    add_header Cache-Control "no-store" always;
+}
+
+# ── segments ─────────────────────────────────────────────────────────────
+# Segments are immutable once written, so a short cache collapses N viewers 
+# into ~1 upstream fetch.
+#
+# Matched by extension rather than by the /hls/ prefix so that this block holds
+# ONLY things that are definitely media. `_abs/<base64>.<sig>` can hide a
+# playlist inside its base64 and never matches here — it falls through to the
+# prefix block below, which keeps the cookie intact.
+#
+# $hcs_seg_key rather than $request_uri: it is $uri with Wowza's per-session
+# token stripped out, which is the only reason any two viewers ever share a
+# cache entry. See the long note on the map in conf.d/hcs-cache.conf. $args is
+# appended separately because $uri, unlike $request_uri, carries no query.
+location ~* ^/hls/.+\.(?:ts|m4s|mp4|m4a|aac|ac3|ec3|vtt|key|jpg|jpeg|png)$ {
+    proxy_pass http://hcs_app;
+
+    proxy_hide_header    Set-Cookie;
+    proxy_ignore_headers Set-Cookie;
+
+    proxy_cache hcs_seg;
+    proxy_cache_valid 200 206 180s;
+    proxy_cache_key "$scheme$request_method$hcs_seg_key$is_args$args$http_range";
+    proxy_cache_lock on;                 # one fetch per segment, not a stampede
+    proxy_cache_lock_timeout 10s;
+    proxy_cache_lock_age 10s;            # leader stalled? let one more try
+    proxy_cache_use_stale updating error timeout http_502 http_504;
+    proxy_cache_background_update on;
+    add_header X-Cache-Status $upstream_cache_status;
+
+    proxy_buffering on;
+    proxy_read_timeout 30s;
+}
+
+# ── everything else under /hls/ ──────────────────────────────────────────
+# Chiefly /hls/<id>/_abs/<base64>, which can address either a segment or a
+# playlist. The app classifies them and sends Cache-Control: no-store on the
+# playlists, which nginx honours — do NOT add `proxy_ignore_headers
+# Cache-Control` here, or those playlists would be served from cache to viewers
+# with no slot. Set-Cookie is left alone for the same reason: a viewer whose
+# first contact is a playlist must still get their session.
+location /hls/ {
+    proxy_pass http://hcs_app;
+
+    proxy_cache hcs_seg;
+    proxy_cache_valid 200 206 180s;
+    proxy_cache_key "$scheme$request_method$request_uri$http_range";
+    proxy_cache_lock on;
+    proxy_cache_lock_timeout 10s;
+    proxy_cache_use_stale updating error timeout http_502 http_504;
+    proxy_cache_background_update on;
+    add_header X-Cache-Status $upstream_cache_status;
+
+    proxy_buffering on;
+    proxy_read_timeout 30s;
+}
+
+# ── static assets ────────────────────────────────────────────────────────
+# Same Set-Cookie rule as segments: these are shared, identical for every
+# viewer, and were silently never cached while the cookie rode along.
+location ~ ^/(static|vendor)/ {
+    proxy_pass http://hcs_app;
+
+    proxy_hide_header    Set-Cookie;
+    proxy_ignore_headers Set-Cookie;
+
+    proxy_cache hcs_seg;
+    proxy_cache_valid 200 1h;
+    proxy_cache_key "$scheme$request_method$request_uri";
+    add_header X-Cache-Status $upstream_cache_status;
+
+    # Client-side max-age. This `expires` overrides whatever the app sends, so
+    # it — not the `maxAge` on the express.static mounts in src/app.js — is what
+    # viewers actually get. Keep the two in step; they are both 1d.
+    #
+    # Safe at a day because every URL under here is versioned: pages append
+    # ?v=<assetVersion> (app.js derives it from the newest mtime under public/),
+    # and the handful of files named from inside hcs.css carry their pixel
+    # width in the filename instead. Either way a changed file is a new URL, so
+    # nothing can be stuck on a stale copy for the length of the TTL.
+    expires 1d;
+}
+
+# ── pages and API ────────────────────────────────────────────────────────
+location / {
+    proxy_pass http://hcs_app;
+    proxy_read_timeout 30s;
+}
+
+# ── ops endpoint ─────────────────────────────────────────────────────────
+# Localhost only. `~*` covers /healthz, /healthz/ and /HEALTHZ — every spelling
+# Express routing answers — so none slip past this ACL into the catch-all
+# above. The app enforces the same rule on its own socket, so a request
+# reaching :8080 directly is refused too.
+# NOTE: over nginx this redirects http→https first; on the box use
+#   curl -k https://localhost/healthz   (or hit the app directly on :8080).
+location ~* ^/healthz {
+    allow 127.0.0.1;
+    allow ::1;
+    deny all;
+    proxy_pass http://hcs_app;
+}

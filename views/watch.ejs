@@ -1,0 +1,81 @@
+<%- include('partials/head', { site: site, title: stream.title + ' — ' + site.title }) %>
+
+<main class="wrap watch">
+  <nav class="crumbs"><a href="/">&larr; All streams</a></nav>
+
+  <div class="watch-head">
+    <h1><%= stream.title %></h1>
+    <span class="badge badge-<%= state %>" id="stream-state">
+      <%= state === 'live' ? 'LIVE' : state === 'offline' ? 'OFFLINE' : '…' %>
+    </span>
+    <span class="watch-count" id="viewer-count" aria-live="polite"
+          title="People watching this stream on the local network">
+      <span id="viewer-number"><%= viewers %></span> watching
+    </span>
+  </div>
+
+  <div class="player-frame">
+    <video id="player" controls playsinline autoplay muted
+           poster="/static/img/poster.svg?v=<%= locals.assetVersion %>"></video>
+    <div class="overlay" id="overlay" hidden>
+      <div class="overlay-panel">
+        <%# Only the "stream unavailable" overlay wears the mark — the other
+            overlay states are momentary, and a logo above "Press play to start"
+            would read as a stall rather than a brand. player.js unhides it. %>
+        <img class="overlay-logo" id="overlay-logo"
+             src="/static/img/logo-mark.svg?v=<%= locals.assetVersion %>"
+             alt="" width="300" height="300" aria-hidden="true" hidden>
+        <p class="overlay-title" id="overlay-title"></p>
+        <p class="overlay-body" id="overlay-body"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="player-actions">
+    <p class="player-hint">
+      Audio starts muted so playback can begin automatically &mdash; unmute in the player controls.
+      <%# Revealed by player.js with the button beside it, never on its own: on a
+          browser with no Picture-in-Picture API there is no control to describe,
+          and a page promising one that isn't there is worse than saying nothing. %>
+      <span class="pip-note" id="pip-note" hidden>
+        <strong>Pop out</strong> floats the video above your other windows, so the
+        talk keeps playing when the browser is minimized.
+      </span>
+    </p>
+    <%# Picture-in-Picture: floats the video in an OS-level window that stays on
+        top of everything else, so the talk survives the browser being minimized.
+        Rendered hidden and unhidden by player.js only where the browser has the
+        API — Firefox has none, and offers its own control on the video itself. %>
+    <button type="button" class="button pip-button" id="pip-toggle" aria-pressed="false" hidden>
+      Pop out
+    </button>
+  </div>
+
+  <% if (otherStreams.length) { %>
+    <section class="other-streams">
+      <h2>Other streams</h2>
+      <ul>
+        <% otherStreams.forEach(function (other) { %>
+          <li><a href="/watch/<%= other.id %>"><%= other.title %></a></li>
+        <% }); %>
+      </ul>
+    </section>
+  <% } %>
+
+  <%- include('partials/external', { external: external }) %>
+</main>
+
+<script src="/vendor/hls/hls.min.js"></script>
+<script src="/static/js/player.js?v=<%= locals.assetVersion %>"></script>
+<script nonce="<%= nonce %>">
+  HCSPlayer.start({
+    streamId: <%- JSON.stringify(stream.id) %>,
+    src: <%- JSON.stringify(entryUrl) %>,
+    state: <%- JSON.stringify(state) %>,
+    heartbeatSeconds: <%- JSON.stringify(heartbeatSeconds) %>,
+    title: <%- JSON.stringify(stream.title) %>,
+    siteTitle: <%- JSON.stringify(site.title) %>
+  });
+</script>
+
+<%- include('partials/foot', { site: site }) %>

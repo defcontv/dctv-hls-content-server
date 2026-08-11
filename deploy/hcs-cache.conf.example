@@ -1,0 +1,58 @@
+# HLS Content Server — http{}-level directives. Ships in /etc/nginx/conf.d/ so it loads
+# inside the stock http{} block. Install as /etc/nginx/conf.d/hcs-cache.conf.
+
+# The segment cache: many viewers on one stream collapse to ~one upstream fetch
+# per segment. keys_zone holds the key index in memory; max_size caps disk.
+#
+# use_temp_path=off is not cosmetic: it stages the upstream body inside the
+# cache directory, so completing a segment is a rename rather than a copy
+# across filesystems. proxy_temp_path below is therefore unused by this cache
+# and is kept only for any other proxying that shows up later.
+proxy_cache_path /var/cache/nginx/hcs levels=1:2 keys_zone=hcs_seg:16m
+                 max_size=2g inactive=10m use_temp_path=off;
+proxy_temp_path  /var/cache/nginx/hcs_tmp;
+
+# ── the session token, and why it has to come out of the cache key ───────
+# Wowza mints a per-session token into every HLS media name, so the same
+# segment reaches two viewers under two different URLs:
+#   /hls/track-1/media_w1509247288_866.ts
+#   /hls/track-1/media_w1614295874_866.ts
+# Verified byte-identical across three concurrent sessions (sha256 match,
+# 2026-08-07) — the token is naming, not content. Left in the key it makes
+# every viewer's request unique, and the cache above never returns a single
+# HIT: measured 835 segment requests, 100% MISS, one upstream fetch per
+# viewer per segment. That is precisely the multiplication this box exists to
+# prevent, so the token is stripped for keying purposes only.
+#
+# nginx still fetches upstream using the ORIGINAL uri, so the first viewer to
+# want segment 866 populates it and every alias of it afterwards hits.
+# proxy_cache_lock is keyed on this too, so even a simultaneous cold start
+# collapses to one upstream fetch.
+#
+# Only the exact Wowza shape is rewritten; everything else falls through to
+# $uri untouched. If the upstream naming ever changes, this quietly stops
+# matching and the cache goes back to missing — it cannot serve a wrong body.
+#
+# The known cost: on an encoder restart Wowza can reset sequence numbers, so
+# the same key can briefly name different content. Bounded by the 180s
+# proxy_cache_valid on the segment location, and players resync on
+# #EXT-X-DISCONTINUITY.
+#
+# The permanent fix is upstream: set cupertinoRandomizeMediaName=false on the
+# Wowza application and this map stops matching anything, harmlessly.
+map $uri $hcs_seg_key {
+    default                                          $uri;
+    "~^(?<p1>/hls/[^/]+/media_)w\d+_(?<p2>\d+\.ts)$" "${p1}${p2}";
+}
+
+# Cache status in the access log. Without this there is no way to answer the
+# only question that matters while it is running — "are we pulling one copy of each
+# segment from the media server, or one per viewer?" — short of tcpdump.
+#   grep -o 'cache=[A-Z-]*' /var/log/nginx/hcs.access.log | sort | uniq -c
+# HIT should dominate once more than one person is watching a track.
+log_format hcs_cache '$remote_addr [$time_local] "$request" $status '
+                      '$body_bytes_sent cache=$upstream_cache_status '
+                      'rt=$request_time urt=$upstream_response_time '
+                      '"$http_user_agent"';
+
+# Version hiding (server_tokens off) is set in nginx.conf, the canonical spot.

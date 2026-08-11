@@ -1,0 +1,44 @@
+<!-- Placeholder backdrop for the error pages. A quieter, cooler companion to
+     banner.svg — deliberately different so a 404 doesn't look like the player
+     with the video missing, and deliberately dimmer because it sits behind a
+     whole viewport of text rather than a single panel.
+
+     Same rules as banner.svg: no marks, no wording, 16:9, dark. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080"
+     preserveAspectRatio="xMidYMid slice" role="img" aria-label="">
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2=".4" y2="1">
+      <stop offset="0" stop-color="#0d294a"/>
+      <stop offset="1" stop-color="#061523"/>
+    </linearGradient>
+    <radialGradient id="haze" cx="22%" cy="18%" r="70%">
+      <stop offset="0%" stop-color="#017FA4" stop-opacity=".38"/>
+      <stop offset="100%" stop-color="#017FA4" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="mesh" width="90" height="90" patternUnits="userSpaceOnUse"
+             patternTransform="rotate(24)">
+      <path d="M0 0h90M0 0v90" fill="none" stroke="#105F66" stroke-width="1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#ground)"/>
+  <rect width="1920" height="1080" fill="url(#mesh)"/>
+  <rect width="1920" height="1080" fill="url(#haze)"/>
+
+  <!-- A broken trace: the visual note for "this path went nowhere". The gap is
+       the point, so don't close it. -->
+  <g fill="none" stroke="#6CCDB8" stroke-width="4" opacity=".45"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 760h280l120-160h300"/>
+    <path d="M1060 600h240l140 180h340"/>
+  </g>
+  <g fill="#E0004E" opacity=".55">
+    <circle cx="880" cy="600" r="9"/>
+    <circle cx="1040" cy="600" r="9"/>
+  </g>
+
+  <g fill="none" stroke="#017FA4" stroke-width="2" opacity=".3">
+    <rect x="1420" y="180" width="360" height="230" rx="18"/>
+    <rect x="1480" y="240" width="240" height="110" rx="10"/>
+  </g>
+</svg>

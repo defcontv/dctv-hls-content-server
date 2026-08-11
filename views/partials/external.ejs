@@ -1,0 +1,18 @@
+<% if (external && external.links && external.links.length) { %>
+<section class="external">
+  <h2><%= external.title %></h2>
+  <% if (external.note) { %>
+    <p class="external-note"><%= external.note %></p>
+  <% } %>
+  <ul class="external-links">
+    <% external.links.forEach(function (link) { %>
+      <li>
+        <a href="<%= link.url %>" rel="noopener noreferrer" target="_blank">
+          <%= link.label %>
+          <span class="offsite" aria-label="opens off the local network">&#8599;</span>
+        </a>
+      </li>
+    <% }); %>
+  </ul>
+</section>
+<% } %>

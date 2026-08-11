@@ -1,0 +1,38 @@
+<%- include('partials/head', { site: site, title: 'At capacity — ' + site.title }) %>
+
+<main class="wrap notice">
+  <h1><%= site.title %> is at capacity</h1>
+  <p>
+    All <strong><%= max %></strong> viewer slots are in use right now. The
+    local network only has so much bandwidth to go around, so we cap how
+    many streams run at once to keep them watchable for everyone.
+  </p>
+  <p>
+    This page retries on its own &mdash; leave it open and you'll be let in as
+    soon as a slot frees up.
+  </p>
+  <p class="countdown">Retrying in <span id="countdown"><%= retryAfter %></span>s…</p>
+  <p><a class="button" href="/">Back to all streams</a></p>
+
+  <% if (external && external.links && external.links.length) { %>
+    <p class="alt-lead">
+      Don't want to wait? The same talks are streaming off the conference
+      network &mdash; these don't use a viewer slot:
+    </p>
+  <% } %>
+  <%- include('partials/external', { external: external }) %>
+</main>
+
+<script nonce="<%= nonce %>">
+  (function () {
+    var seconds = <%- JSON.stringify(retryAfter) %>;
+    var el = document.getElementById('countdown');
+    setInterval(function () {
+      seconds -= 1;
+      if (seconds <= 0) { location.reload(); return; }
+      el.textContent = seconds;
+    }, 1000);
+  })();
+</script>
+
+<%- include('partials/foot', { site: site }) %>
